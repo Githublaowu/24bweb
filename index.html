@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二（4）班竞技场</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-secondary-container: #E8DEF8;
+        }
+        body { font-family: 'Roboto', sans-serif; background-color: var(--md-sys-color-surface); margin: 0; color: #1C1B1F; }
+        
+        /* M3 Tab 动画 */
+        .tab-btn { position: relative; padding: 12px 16px; font-weight: 500; color: #49454F; transition: all 0.3s; }
+        .tab-btn.active { color: var(--md-sys-color-primary); }
+        .tab-btn.active::after {
+            content: ""; position: absolute; bottom: 0; left: 15%; right: 15%; height: 3px;
+            background: var(--md-sys-color-primary); border-radius: 3px 3px 0 0;
+        }
+
+        .m3-card { 
+            background: #FFF; border-radius: 24px; border: 1px solid #E0E0E0;
+            transition: all 0.2s cubic-bezier(0, 0, 0.2, 1);
+        }
+        .m3-card:hover { border-color: var(--md-sys-color-primary); background: #F7F2FA; }
+
+        .video-wrapper {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            background: #000; border-radius: 20px; overflow: hidden;
+        }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .hidden { display: none; }
+        .nav-active { background: var(--md-sys-color-primary) !important; color: white !important; }
+    </style>
+</head>
+<body>
+
+    <header class="sticky top-0 z-50 bg-[--md-sys-color-surface]/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-[--md-sys-color-primary]">二（4）班竞技场</h1>
+            <nav class="flex bg-gray-100 rounded-full p-1 gap-1">
+                <button onclick="showMainPage('home')" id="nav-home" class="px-4 py-1.5 rounded-full text-sm font-medium transition nav-active">赛事中心</button>
+                <button onclick="showMainPage('about')" id="nav-about" class="px-4 py-1.5 rounded-full text-sm font-medium transition text-gray-600">关于</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-6">
+        
+        <div id="home-page">
+            <div class="mb-8">
+                <h2 class="text-4xl font-black mb-2 tracking-tight">赛事预测看板</h2>
+                <p class="text-gray-500">智能算法生成的未来赛事排期</p>
+            </div>
+
+            <div class="flex border-b border-gray-200 mb-8 overflow-x-auto scrollbar-hide">
+                <button onclick="switchDate(0)" class="tab-btn active" id="tab-0">今天</button>
+                <button onclick="switchDate(1)" class="tab-btn" id="tab-1">明天</button>
+                <button onclick="switchDate(2)" class="tab-btn" id="tab-2">后天</button>
+                <button onclick="switchDate(3)" class="tab-btn" id="tab-3">大后天</button>
+            </div>
+
+            <div id="race-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+        </div>
+
+        <div id="about-page" class="hidden">
+            <div class="m3-card p-6 md:p-10 max-w-3xl mx-auto border-none shadow-sm bg-[--md-sys-color-secondary-container]">
+                <h2 class="text-3xl font-black mb-8 text-center">Never Gonna Give You Up</h2>
+                
+                <div class="video-wrapper mb-8 shadow-2xl">
+                    <iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=80433022&bvid=BV1GJ411x7h7&cid=137649199&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-xl font-medium text-gray-800 mb-8 italic">
+                        "Never gonna give you up,<br>Never gonna let you down."
+                    </p>
+                    
+                    <div class="pt-6 border-t border-black/10">
+                        <p class="text-sm font-medium tracking-widest text-gray-600 uppercase">
+                            Made By Gemini and MTPlus
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const racePool = ["打斗", "打斗", "打斗", "打斗", "打斗", "打斗", "打斗", "打斗"];
+        const statusPool = ["正在进行", "已排期", "准备中"];
+
+        function generateDailyRaces(daysOffset) {
+            const grid = document.getElementById('race-grid');
+            grid.innerHTML = '';
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const seed = d.getDate() + d.getMonth(); 
+
+            let startTime = 8;
+            for (let i = 1; i <= 4; i++) {
+                const raceIdx = (seed + i * 3) % racePool.length;
+                const status = (daysOffset === 0 && i === 1) ? "🔥 激烈进行" : statusPool[(seed + i) % statusPool.length];
+                const endTime = startTime + 1;
+                const nextStart = endTime + 2;
+
+                grid.innerHTML += `
+                    <div class="m3-card p-6 flex flex-col justify-between animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[10px] font-bold text-gray-400">SESSION ${i}</span>
+                                <span class="px-2 py-1 rounded text-[10px] font-bold ${daysOffset === 0 && i === 1 ? 'bg-red-500 text-white' : 'bg-white border border-gray-200'}">${status}</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-1">${racePool[raceIdx]}</h3>
+                            <div class="text-3xl font-light text-[--md-sys-color-primary]">${startTime}:00 - ${endTime}:00</div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-dashed border-gray-200 text-[10px] text-gray-400">
+                            维护窗口: ${endTime}:00 至 ${nextStart}:00
+                        </div>
+                    </div>
+                `;
+                startTime = nextStart;
+            }
+        }
+
+        function switchDate(offset) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + offset).classList.add('active');
+            generateDailyRaces(offset);
+        }
+
+        function showMainPage(pageId) {
+            document.getElementById('home-page').style.display = pageId === 'home' ? 'block' : 'none';
+            document.getElementById('about-page').style.display = pageId === 'about' ? 'block' : 'none';
+            
+            document.getElementById('nav-home').className = `px-4 py-1.5 rounded-full text-sm font-medium transition ${pageId === 'home' ? 'nav-active' : 'text-gray-600'}`;
+            document.getElementById('nav-about').className = `px-4 py-1.5 rounded-full text-sm font-medium transition ${pageId === 'about' ? 'nav-active' : 'text-gray-600'}`;
+        }
+
+        generateDailyRaces(0);
+    </script>
+</body>
+</html>
+
